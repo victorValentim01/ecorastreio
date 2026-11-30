@@ -1,13 +1,9 @@
--- =====================================================================
--- EcoRastreio | 05 - Stored procedures
--- =====================================================================
+-- 05 - stored procedures
 
--- ---------------------------------------------------------------------
 -- Finaliza a destinação de uma coleta:
 --   valida a coleta, o destino e os itens, informa o destino e muda o
 --   status para 'Concluída'. Qualquer erro desfaz tudo (transação).
 -- Uso: CALL sp_finalizar_destinacao(2, 1);
--- ---------------------------------------------------------------------
 CREATE OR REPLACE PROCEDURE sp_finalizar_destinacao(
     p_coleta_id     INTEGER,
     p_destinacao_id INTEGER
@@ -58,10 +54,8 @@ BEGIN
 END;
 $$;
 
--- ---------------------------------------------------------------------
 -- Função auxiliar: total em kg de uma coleta
 -- Uso: SELECT fn_total_kg_coleta(1);
--- ---------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION fn_total_kg_coleta(p_coleta_id INTEGER)
 RETURNS NUMERIC
 LANGUAGE sql

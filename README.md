@@ -1,138 +1,123 @@
-# ♻️ EcoRastreio
+# EcoRastreio
 
-**Sistema de gestão de reciclagem com banco de dados relacional (PostgreSQL)**
+Projeto da A3 de Banco de Dados (Anhembi Morumbi), tema **Soluções em Banco de Dados para Sustentabilidade**. Escolhi o escopo de *Smart Reciclagem*.
 
-Projeto A3 da disciplina de Banco de Dados – Universidade Anhembi Morumbi
-Tema: *Soluções em Banco de Dados para Sustentabilidade* – escopo **Smart Reciclagem**
+Feito por **Victor Valentim Castro**.
 
-Autor: **Victor Valentim Castro**
+## A ideia
 
----
+Quem trabalha com coleta seletiva normalmente anota tudo em planilha, caderno ou mensagem de WhatsApp. Funciona no dia a dia, mas na hora de responder perguntas simples, tipo "quanto de plástico a gente coletou esse mês?" ou "pra qual cooperativa foi aquele lote?", ninguém sabe ao certo.
 
-## 📌 O problema
+O EcoRastreio é um banco de dados em PostgreSQL pra organizar isso. Cada coleta fica registrada com o ponto onde aconteceu, quem fez, quais materiais e quantos kg de cada um, e pra onde o material foi depois. A partir disso dá pra tirar relatórios por material, por ponto e por mês.
 
-Informações de coleta de recicláveis costumam ficar espalhadas em planilhas, formulários e anotações. Sem padronização, é difícil saber **quanto foi coletado**, **quais materiais predominam** e **para onde foram encaminhados**, o que prejudica relatórios, planejamento e prestação de contas.
+## Como o banco ficou
 
-## 💡 A solução
+![DER](docs/der.png)
 
-O EcoRastreio centraliza esses dados em um banco relacional que:
+São 6 tabelas principais e 1 de auditoria:
 
-- cadastra usuários, pontos de coleta, materiais e organizações de destinação;
-- registra cada coleta com os materiais e as quantidades em **kg**;
-- controla o status (Pendente → Em andamento → Concluída) e o destino;
-- gera relatórios e indicadores mensuráveis para cooperativas e gestores.
+- `usuarios`: quem usa o sistema ou faz as coletas
+- `pontos_coleta`: os locais de coleta (ecopontos, escolas, condomínios...)
+- `materiais`: papel, plástico, vidro, metal etc.
+- `destinacoes`: cooperativas e recicladoras que recebem o material
+- `coletas`: cada coleta feita
+- `itens_coleta`: o que veio em cada coleta e quantos kg
+- `auditoria_coletas`: histórico de mudanças, preenchido sozinho por trigger
 
-## 🗂️ Modelo de dados
+A parte que deu mais trabalho foi a relação entre coleta e material. Uma coleta tem vários materiais e um material aparece em várias coletas, então criei a `itens_coleta` no meio, que guarda a quantidade.
 
-![DER do EcoRastreio](docs/der.png)
+### Normalização
 
-| Tabela | Descrição |
-|---|---|
-| `usuarios` | Pessoas que operam o sistema ou realizam coletas |
-| `pontos_coleta` | Locais de coleta (FK para o usuário responsável) |
-| `materiais` | Tipos de material (papel, plástico, vidro, metal...) |
-| `destinacoes` | Cooperativas e recicladoras que recebem os materiais |
-| `coletas` | Cada evento de coleta (ponto, responsável, destino, status) |
-| `itens_coleta` | Materiais e quantidades de cada coleta (relação N:N) |
-| `auditoria_coletas` | Histórico de alterações, preenchido por trigger |
+Deixei o modelo na 3ª forma normal:
 
-### Normalização (até a 3ª FN)
+- **1FN:** guardar os materiais numa coluna só ("papel 10kg, plástico 5kg") não seria atômico. Por isso cada material virou uma linha em `itens_coleta`.
+- **2FN:** `itens_coleta` só guarda o que depende da coleta + material juntos, que é a quantidade. Nome do material e data da coleta ficam nas tabelas deles.
+- **3FN:** endereço do ponto, dados do usuário e da cooperativa não se repetem na coleta. A coleta só guarda os ids.
 
-- **1FN** – todos os campos são atômicos; cada material de uma coleta fica em uma linha de `itens_coleta`.
-- **2FN** – `itens_coleta` guarda apenas o que depende do vínculo coleta + material (`quantidade_kg`).
-- **3FN** – dados de usuários, pontos, materiais e destinos ficam em suas próprias tabelas e não se repetem nas coletas.
+### Regras que o próprio banco garante
 
-### Regras de integridade
+Preferi colocar as regras no banco em vez de deixar pra aplicação, assim não importa quem vai inserir os dados:
 
-| Regra | Como é garantida |
-|---|---|
-| Quantidade sempre maior que zero | `CHECK (quantidade_kg > 0)` |
-| Um material aparece uma vez por coleta | `UNIQUE (coleta_id, material_id)` |
-| E-mail de usuário não se repete | `UNIQUE (email)` |
-| Status só aceita valores válidos | `CHECK (status IN (...))` |
-| Coleta concluída precisa ter destino | `CHECK (status <> 'Concluída' OR destinacao_id IS NOT NULL)` |
-| Coleta não aponta para ponto/usuário inexistente | `FOREIGN KEY` |
-| Itens de coleta fechada não podem ser alterados | trigger `trg_itens_coleta_fechada` |
+- quantidade tem que ser maior que zero (`CHECK`)
+- o mesmo material não pode aparecer duas vezes na mesma coleta (`UNIQUE`)
+- coleta só pode ser marcada como **Concluída** se tiver destino informado
+- status só aceita Pendente, Em andamento, Concluída ou Cancelada
+- data da coleta não pode ser no futuro
+- e-mail de usuário não repete
+- depois que a coleta é concluída, os itens dela não podem mais ser alterados (trigger)
 
-## 📁 Estrutura do repositório
+## Arquivos
 
 ```
-ecorastreio/
-├── README.md
-├── executar_tudo.sql            # roda os scripts 01 a 08 em ordem (psql)
-├── sql/
-│   ├── 00_criar_banco.sql       # CREATE DATABASE
-│   ├── 01_tabelas.sql           # tabelas, PK, FK, UNIQUE, CHECK, NOT NULL
-│   ├── 02_indices.sql           # índices de FKs e filtros
-│   ├── 03_views.sql             # views de relatório
-│   ├── 04_triggers.sql          # timestamp, auditoria e bloqueio
-│   ├── 05_procedures.sql        # sp_finalizar_destinacao + função de total
-│   ├── 06_dados_teste.sql       # dados de exemplo
-│   ├── 07_consultas_relatorios.sql  # indicadores + testes de integridade
-│   └── 08_seguranca.sql         # perfis de acesso, backup e monitoramento
-└── docs/
-    ├── der.png
-    ├── pgadmin_coletas.png
-    ├── apresentacao_ecorastreio.pdf
-    ├── tabelas/                 # print de cada tabela com dados
-    └── resultados/              # relatórios e testes de integridade
+sql/
+  00_criar_banco.sql            cria o banco
+  01_tabelas.sql                tabelas, chaves e constraints
+  02_indices.sql                índices
+  03_views.sql                  views dos relatórios
+  04_triggers.sql               triggers (data de atualização, auditoria e bloqueio)
+  05_procedures.sql             procedure que finaliza a coleta
+  06_dados_teste.sql            dados pra testar
+  07_consultas_relatorios.sql   consultas dos indicadores + testes de erro
+  08_seguranca.sql              usuários/perfis de acesso e backup
+executar_tudo.sql               roda do 01 ao 08 de uma vez (pelo psql)
+docs/                           DER, prints, apresentação e relatório
 ```
 
-## ▶️ Como executar
+## Como rodar
 
-Requisito: **PostgreSQL 14 ou superior** (testado no 16 e no 18).
+Precisa do PostgreSQL 16 ou mais novo (o meu é o 18).
 
-### Pelo pgAdmin
+**No pgAdmin:** abre o Query Tool no banco `postgres`, roda o `00_criar_banco.sql`, dá refresh, abre um Query Tool novo no banco `ecorastreio` e roda os arquivos do 01 ao 08, nessa ordem.
 
-1. Conectado ao banco `postgres`, abra o **Query Tool** e execute `sql/00_criar_banco.sql`.
-2. Clique com o botão direito em **Databases → Refresh** e selecione o banco `ecorastreio`.
-3. Abra um novo **Query Tool** no `ecorastreio` e execute, **nesta ordem**, os arquivos `01` a `08`.
+**No psql (SQL Shell):**
 
-### Pelo terminal (psql)
-
-```bash
-psql -U postgres -f sql/00_criar_banco.sql
-psql -U postgres -d ecorastreio -f executar_tudo.sql
+```
+\i 'caminho/para/sql/00_criar_banco.sql'
+\c ecorastreio
+\cd 'caminho/para/ecorastreio'
+\i executar_tudo.sql
 ```
 
-## 🖼️ Banco em funcionamento
+No final dos testes do arquivo 07 deixei comentados alguns comandos que **devem dar erro** (quantidade negativa, concluir sem destino etc.). É só descomentar pra ver as regras funcionando.
 
-Resultados reais da execução dos scripts no PostgreSQL:
+## Relatórios
+
+As consultas estão no `07_consultas_relatorios.sql`. As principais:
+
+- total de kg registrado
+- kg por material (`vw_total_por_material`)
+- coletas e kg por mês (`vw_resumo_mensal`)
+- coletas e kg por ponto (`vw_coletas_por_ponto`)
+- porcentagem de coletas que já têm destino
+
+Com os dados de teste dá 372,95 kg no total, e o número bate somando por material, por ponto ou por mês.
+
+Uma decisão que tomei: não calculei "CO₂ evitado". Pra isso precisaria de fatores de emissão confiáveis pra cada material, e eu não queria colocar número inventado. Os relatórios mostram só o que foi registrado.
 
 ![Coletas](docs/tabelas/tabela_coletas.png)
-![Itens da coleta](docs/tabelas/tabela_itens_coleta.png)
-![Integridade em ação](docs/resultados/ecorastreio_resultado_4.png)
 
-Demais tabelas e consultas em [`docs/tabelas`](docs/tabelas) e [`docs/resultados`](docs/resultados).
+![Regras funcionando](docs/resultados/ecorastreio_resultado_4.png)
 
-## 📊 Relatórios e indicadores
+## Segurança e backup
 
-Disponíveis em `sql/07_consultas_relatorios.sql`:
+No `08_seguranca.sql` criei três perfis:
 
-- massa total registrada (kg);
-- kg por material (`vw_total_por_material`);
-- coletas e kg por mês (`vw_resumo_mensal`);
-- coletas e kg por ponto (`vw_coletas_por_ponto`);
-- % de coletas com destinação registrada;
-- quanto cada destinação recebeu, ranking de coletores, coletas em aberto e histórico de auditoria.
+- `eco_leitura`: só vê as views de relatório
+- `eco_operacao`: registra e atualiza coletas, mas não apaga nada
+- `eco_admin`: acesso total
 
-> Os indicadores mostram apenas dados efetivamente registrados. O projeto não estima CO₂ evitado sem fatores de emissão adequados.
+As senhas que estão no script são só de exemplo, tem que trocar.
 
-## 🔐 Segurança e administração
+Pra backup usei o `pg_dump`, e testei restaurar num banco novo:
 
-- **Menor privilégio** – três perfis (`eco_leitura`, `eco_operacao`, `eco_admin`): quem só consulta enxerga apenas as views; o operador registra coletas, mas não apaga nada.
-- **Transações** – a carga de dados usa `BEGIN/COMMIT`; a procedure `sp_finalizar_destinacao` valida tudo e, em caso de erro, nada é gravado.
-- **Auditoria** – toda inserção, mudança de status e exclusão de coleta fica registrada em `auditoria_coletas`.
-- **Backup e recuperação**:
-  ```bash
-  pg_dump -U postgres -F c -f ecorastreio.backup ecorastreio
-  createdb -U postgres ecorastreio_teste
-  pg_restore -U postgres -d ecorastreio_teste ecorastreio.backup
-  ```
-- **Monitoramento** – tamanho do banco (`pg_database_size`) e conexões ativas (`pg_stat_activity`).
+```
+pg_dump -U postgres -F c -f ecorastreio.backup ecorastreio
+createdb -U postgres ecorastreio_teste
+pg_restore -U postgres -d ecorastreio_teste ecorastreio.backup
+```
 
-## 🚀 Próximos passos
+## O que dá pra fazer depois
 
-- Validar o fluxo com uma cooperativa ou ponto de coleta real.
-- Testar com dados reais e evoluir os indicadores.
-- Criar uma API/interface para registrar coletas pelo celular.
+- testar com dados reais de uma cooperativa ou ecoponto
+- fazer uma API e uma tela simples pra registrar coleta pelo celular
+- colocar metas por ponto nos relatórios

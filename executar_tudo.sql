@@ -1,8 +1,6 @@
--- =====================================================================
--- EcoRastreio | Executa todos os scripts em ordem (uso no psql)
+-- Executa todos os scripts em ordem (uso no psql)
 -- Antes, crie o banco:  psql -U postgres -f sql/00_criar_banco.sql
 -- Depois rode:          psql -U postgres -d ecorastreio -f executar_tudo.sql
--- =====================================================================
 \set ON_ERROR_STOP on
 \echo '01 - Tabelas'
 \i sql/01_tabelas.sql

@@ -1,10 +1,6 @@
--- =====================================================================
--- EcoRastreio | 04 - Funções e triggers
--- =====================================================================
+-- 04 - funções e triggers
 
--- ---------------------------------------------------------------------
 -- 1) Atualiza automaticamente o campo atualizado_em em cada UPDATE
--- ---------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION fn_atualizar_timestamp()
 RETURNS TRIGGER
 LANGUAGE plpgsql
@@ -20,9 +16,7 @@ CREATE TRIGGER trg_coletas_timestamp
     FOR EACH ROW
     EXECUTE FUNCTION fn_atualizar_timestamp();
 
--- ---------------------------------------------------------------------
 -- 2) Auditoria: registra inserções, mudanças de status e exclusões
--- ---------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION fn_auditar_coletas()
 RETURNS TRIGGER
 LANGUAGE plpgsql
@@ -54,9 +48,7 @@ CREATE TRIGGER trg_coletas_auditoria
     FOR EACH ROW
     EXECUTE FUNCTION fn_auditar_coletas();
 
--- ---------------------------------------------------------------------
 -- 3) Impede alterar itens de uma coleta já concluída ou cancelada
--- ---------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION fn_bloquear_itens_coleta_fechada()
 RETURNS TRIGGER
 LANGUAGE plpgsql

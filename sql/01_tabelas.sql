@@ -1,12 +1,8 @@
--- =====================================================================
--- EcoRastreio | 01 - Tabelas e constraints
+-- 01 - tabelas e constraints
 -- Modelo normalizado até a 3ª Forma Normal (3FN).
 -- Ordem de criação respeita as dependências das chaves estrangeiras.
--- =====================================================================
 
--- ---------------------------------------------------------------------
 -- USUARIOS: pessoas que operam o sistema ou realizam coletas
--- ---------------------------------------------------------------------
 CREATE TABLE usuarios (
     usuario_id    SERIAL       PRIMARY KEY,
     nome          VARCHAR(100) NOT NULL,
@@ -22,9 +18,7 @@ CREATE TABLE usuarios (
         CHECK (email LIKE '%_@_%._%')
 );
 
--- ---------------------------------------------------------------------
 -- PONTOS_COLETA: locais onde os materiais são recolhidos
--- ---------------------------------------------------------------------
 CREATE TABLE pontos_coleta (
     ponto_id        SERIAL       PRIMARY KEY,
     nome            VARCHAR(100) NOT NULL,
@@ -45,9 +39,7 @@ CREATE TABLE pontos_coleta (
         UNIQUE (nome, endereco)
 );
 
--- ---------------------------------------------------------------------
 -- MATERIAIS: tipos de resíduo (papel, plástico, vidro, metal...)
--- ---------------------------------------------------------------------
 CREATE TABLE materiais (
     material_id    SERIAL      PRIMARY KEY,
     nome           VARCHAR(60) NOT NULL UNIQUE,
@@ -59,9 +51,7 @@ CREATE TABLE materiais (
         CHECK (unidade_medida IN ('kg'))
 );
 
--- ---------------------------------------------------------------------
 -- DESTINACOES: cooperativas, recicladoras e outros destinos
--- ---------------------------------------------------------------------
 CREATE TABLE destinacoes (
     destinacao_id  SERIAL       PRIMARY KEY,
     nome           VARCHAR(100) NOT NULL,
@@ -78,9 +68,7 @@ CREATE TABLE destinacoes (
         CHECK (estado ~ '^[A-Z]{2}$')
 );
 
--- ---------------------------------------------------------------------
 -- COLETAS: cada evento de coleta (cabeçalho)
--- ---------------------------------------------------------------------
 CREATE TABLE coletas (
     coleta_id      SERIAL      PRIMARY KEY,
     ponto_id       INTEGER     NOT NULL,
@@ -110,9 +98,7 @@ CREATE TABLE coletas (
         CHECK (data_coleta <= CURRENT_DATE)
 );
 
--- ---------------------------------------------------------------------
 -- ITENS_COLETA: materiais e quantidades de cada coleta (relação N:N)
--- ---------------------------------------------------------------------
 CREATE TABLE itens_coleta (
     item_id        SERIAL        PRIMARY KEY,
     coleta_id      INTEGER       NOT NULL,
@@ -133,9 +119,7 @@ CREATE TABLE itens_coleta (
         UNIQUE (coleta_id, material_id)
 );
 
--- ---------------------------------------------------------------------
 -- AUDITORIA_COLETAS: histórico de alterações (preenchida por trigger)
--- ---------------------------------------------------------------------
 CREATE TABLE auditoria_coletas (
     auditoria_id    SERIAL      PRIMARY KEY,
     coleta_id       INTEGER     NOT NULL,

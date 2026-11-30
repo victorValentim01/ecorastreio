@@ -1,8 +1,6 @@
--- =====================================================================
--- EcoRastreio | 02 - Índices
+-- 02 - índices
 -- O PostgreSQL já cria índices para PRIMARY KEY e UNIQUE.
 -- Aqui ficam os índices das FKs e dos filtros mais usados nos relatórios.
--- =====================================================================
 
 -- Chaves estrangeiras (aceleram JOINs e checagens de integridade)
 CREATE INDEX idx_pontos_responsavel   ON pontos_coleta (responsavel_id);

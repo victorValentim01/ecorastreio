@@ -1,7 +1,5 @@
--- =====================================================================
--- EcoRastreio | 06 - Dados de teste
+-- 06 - dados de teste
 -- Tudo dentro de uma transação: se algo falhar, nada é gravado.
--- =====================================================================
 
 BEGIN;
 
@@ -60,5 +58,5 @@ CALL sp_finalizar_destinacao(3, 2);
 CALL sp_finalizar_destinacao(4, 1);
 CALL sp_finalizar_destinacao(6, 3);
 
--- Resultado esperado em coletas 1 a 5 (igual ao print do pgAdmin):
+-- Resultado esperado em coletas 1 a 5 (igual à apresentação):
 --   1 Concluída | 2 Pendente | 3 Concluída | 4 Concluída | 5 Em andamento

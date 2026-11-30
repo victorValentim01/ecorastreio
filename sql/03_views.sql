@@ -1,6 +1,4 @@
--- =====================================================================
--- EcoRastreio | 03 - Views (relatórios prontos)
--- =====================================================================
+-- 03 - views (relatórios prontos)
 
 -- Total coletado por material (apenas coletas não canceladas)
 CREATE OR REPLACE VIEW vw_total_por_material AS

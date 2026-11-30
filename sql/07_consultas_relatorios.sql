@@ -1,6 +1,4 @@
--- =====================================================================
--- EcoRastreio | 07 - Consultas para relatórios e indicadores
--- =====================================================================
+-- 07 - consultas para relatórios e indicadores
 
 -- 1) Indicador: massa total registrada (kg), sem coletas canceladas
 SELECT SUM(i.quantidade_kg) AS total_kg
@@ -77,10 +75,8 @@ SELECT coleta_id, fn_total_kg_coleta(coleta_id) AS total_kg
 FROM coletas
 ORDER BY coleta_id;
 
--- ---------------------------------------------------------------------
 -- Testes de integridade (cada um DEVE falhar com erro)
 -- Descomente para demonstrar na apresentação.
--- ---------------------------------------------------------------------
 -- INSERT INTO itens_coleta (coleta_id, material_id, quantidade_kg) VALUES (2, 1, -5);     -- CHECK quantidade > 0
 -- INSERT INTO itens_coleta (coleta_id, material_id, quantidade_kg) VALUES (2, 2, 10);     -- UNIQUE (coleta, material)
 -- INSERT INTO coletas (ponto_id, usuario_id, status) VALUES (99, 1, 'Pendente');          -- FK ponto inexistente

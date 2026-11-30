@@ -1,8 +1,6 @@
--- =====================================================================
--- EcoRastreio | 08 - Segurança (perfis de acesso)
+-- 08 - segurança (perfis de acesso)
 -- Princípio do menor privilégio: cada perfil só faz o necessário.
 -- TROQUE as senhas abaixo antes de usar em um ambiente real.
--- =====================================================================
 
 -- Perfis (grupos, sem login)
 CREATE ROLE eco_leitura;     -- consulta relatórios
@@ -38,9 +36,7 @@ CREATE ROLE relatorio_app LOGIN PASSWORD 'troque_esta_senha_1' IN ROLE eco_leitu
 CREATE ROLE operador_app  LOGIN PASSWORD 'troque_esta_senha_2' IN ROLE eco_operacao;
 CREATE ROLE admin_eco     LOGIN PASSWORD 'troque_esta_senha_3' IN ROLE eco_admin;
 
--- =====================================================================
 -- Backup e recuperação (executar no terminal, fora do SQL)
--- ---------------------------------------------------------------------
 -- Backup lógico completo (formato custom, compactado):
 --   pg_dump -U postgres -F c -f ecorastreio_AAAA-MM-DD.backup ecorastreio
 --
@@ -51,4 +47,3 @@ CREATE ROLE admin_eco     LOGIN PASSWORD 'troque_esta_senha_3' IN ROLE eco_admin
 -- Monitoramento básico:
 --   SELECT pg_size_pretty(pg_database_size('ecorastreio'));   -- tamanho
 --   SELECT count(*) FROM pg_stat_activity WHERE datname = 'ecorastreio'; -- conexões
--- =====================================================================
