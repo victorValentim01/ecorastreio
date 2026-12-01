@@ -60,7 +60,7 @@ sql/
   07_consultas_relatorios.sql   consultas dos indicadores + testes de erro
   08_seguranca.sql              usuários/perfis de acesso e backup
 executar_tudo.sql               roda do 01 ao 08 de uma vez (pelo psql)
-docs/                           DER, prints, apresentação e relatório
+docs/                           DER, prints do pgAdmin, apresentação (pptx e pdf) e relatório
 ```
 
 ## Como rodar
@@ -94,9 +94,17 @@ Com os dados de teste dá 372,95 kg no total, e o número bate somando por mater
 
 Uma decisão que tomei: não calculei "CO₂ evitado". Pra isso precisaria de fatores de emissão confiáveis pra cada material, e eu não queria colocar número inventado. Os relatórios mostram só o que foi registrado.
 
-![Coletas](docs/tabelas/tabela_coletas.png)
+### Rodando no pgAdmin
 
-![Regras funcionando](docs/resultados/ecorastreio_resultado_4.png)
+Prints do banco rodando no meu PostgreSQL 18, pelo pgAdmin:
+
+![Tabela coletas no pgAdmin](docs/prints_pgadmin/01_tabela_coletas.jpg)
+
+![JOIN entre as tabelas](docs/prints_pgadmin/02_join.jpg)
+
+![Regra barrando coleta concluída sem destino](docs/prints_pgadmin/03_regra_sem_destino.jpg)
+
+![Auditoria preenchida pelo trigger](docs/prints_pgadmin/04_auditoria.jpg)
 
 ## Segurança e backup
 
