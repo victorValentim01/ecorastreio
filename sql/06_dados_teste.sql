@@ -1,46 +1,43 @@
--- 06 - dados de teste
--- Tudo dentro de uma transação: se algo falhar, nada é gravado.
+-- 06 - Dados de teste
+-- Fica tudo entre BEGIN e COMMIT: se der erro em algum, nada é gravado.
 
 BEGIN;
 
-INSERT INTO usuarios (nome, email, telefone, tipo_usuario) VALUES
-    ('Ana Souza',      'ana.souza@ecorastreio.com',      '(11) 98888-1001', 'administrador'),
-    ('Bruno Lima',     'bruno.lima@ecorastreio.com',     '(11) 98888-1002', 'operador'),
-    ('Carla Mendes',   'carla.mendes@ecorastreio.com',   '(11) 98888-1003', 'coletor'),
-    ('Diego Oliveira', 'diego.oliveira@ecorastreio.com', '(11) 98888-1004', 'coletor');
+INSERT INTO usuarios (nome, email, telefone) VALUES
+    ('Ana Souza',      'ana.souza@ecorastreio.com',      '(11) 98888-1001'),
+    ('Bruno Lima',     'bruno.lima@ecorastreio.com',     '(11) 98888-1002'),
+    ('Carla Mendes',   'carla.mendes@ecorastreio.com',   '(11) 98888-1003'),
+    ('Diego Oliveira', 'diego.oliveira@ecorastreio.com', '(11) 98888-1004');
 
-INSERT INTO pontos_coleta (nome, endereco, bairro, cidade, estado, responsavel_id) VALUES
-    ('Ecoponto Centro',        'Rua da Estação, 100',       'Centro',        'Osasco',    'SP', 2),
-    ('Ecoponto Jardim Bela',   'Av. das Flores, 450',       'Jardim Bela',   'Osasco',    'SP', 3),
-    ('Escola Verde',           'Rua Projetada, 25',         'Vila Yara',     'Osasco',    'SP', 2),
-    ('Condomínio Parque Sul',  'Rua dos Ipês, 800',         'Butantã',       'São Paulo', 'SP', 4);
+INSERT INTO pontos_coleta (nome, endereco, bairro, cidade) VALUES
+    ('Ecoponto Centro',       'Rua da Estação, 100', 'Centro',      'Osasco'),
+    ('Ecoponto Jardim Bela',  'Av. das Flores, 450', 'Jardim Bela', 'Osasco'),
+    ('Escola Verde',          'Rua Projetada, 25',   'Vila Yara',   'Osasco'),
+    ('Condomínio Parque Sul', 'Rua dos Ipês, 800',   'Butantã',     'São Paulo');
 
-INSERT INTO materiais (nome, categoria, reciclavel) VALUES
-    ('Papel',     'Papel e papelão', TRUE),
-    ('Papelão',   'Papel e papelão', TRUE),
-    ('Plástico',  'Plástico',        TRUE),
-    ('Vidro',     'Vidro',           TRUE),
-    ('Metal',     'Metal',           TRUE),
-    ('Eletrônico','Resíduo eletrônico', TRUE),
-    ('Rejeito',   'Não reciclável',  FALSE);
+INSERT INTO materiais (nome, categoria) VALUES
+    ('Papel',      'Papel e papelão'),
+    ('Papelão',    'Papel e papelão'),
+    ('Plástico',   'Plástico'),
+    ('Vidro',      'Vidro'),
+    ('Metal',      'Metal'),
+    ('Eletrônico', 'Resíduo eletrônico'),
+    ('Rejeito',    'Não reciclável');
 
-INSERT INTO destinacoes (nome, tipo, documento, cidade, estado, contato) VALUES
-    ('Cooperativa Recicla Osasco', 'cooperativa', '11.111.111/0001-11', 'Osasco',    'SP', 'contato@reciclaosasco.org'),
-    ('Recicladora Vale Verde',     'recicladora', '22.222.222/0001-22', 'Barueri',   'SP', '(11) 4000-2000'),
-    ('Coop. Mãos que Reciclam',    'cooperativa', '33.333.333/0001-33', 'São Paulo', 'SP', 'maos@reciclam.org');
+INSERT INTO destinacoes (nome, tipo, cidade) VALUES
+    ('Cooperativa Recicla Osasco', 'cooperativa', 'Osasco'),
+    ('Recicladora Vale Verde',     'recicladora', 'Barueri'),
+    ('Coop. Mãos que Reciclam',    'cooperativa', 'São Paulo');
 
--- Coletas (mesmos dados mostrados na apresentação)
-INSERT INTO coletas (data_coleta, ponto_id, usuario_id, destinacao_id, status, observacao) VALUES
-    ('2025-10-01', 1, 1, NULL, 'Em andamento', 'Coleta realizada pela equipe'),
-    ('2025-10-05', 2, 3, NULL, 'Pendente',     'Aguardando destinação'),
-    ('2025-10-10', 3, 2, 2,    'Em andamento', 'Materiais separados'),
-    ('2025-10-12', 1, 1, NULL, 'Em andamento', 'Sem ocorrências'),
-    ('2025-10-15', 4, 4, NULL, 'Em andamento', 'Coleta em progresso'),
-    ('2025-11-03', 2, 3, NULL, 'Em andamento', 'Coleta de novembro'),
-    ('2025-11-18', 3, 2, NULL, 'Pendente',     'Aguardando retirada');
+INSERT INTO coletas (ponto_id, usuario_id, destinacao_id, data_coleta, status, observacao) VALUES
+    (1, 1, NULL, '2025-10-01', 'Em andamento', 'Coleta realizada pela equipe'),
+    (2, 3, NULL, '2025-10-05', 'Pendente',     'Aguardando destinação'),
+    (3, 2, 2,    '2025-10-10', 'Em andamento', 'Materiais separados'),
+    (1, 1, NULL, '2025-10-12', 'Em andamento', 'Sem ocorrências'),
+    (4, 4, NULL, '2025-10-15', 'Em andamento', 'Coleta em progresso'),
+    (2, 3, NULL, '2025-11-03', 'Em andamento', 'Coleta de novembro'),
+    (3, 2, NULL, '2025-11-18', 'Pendente',     'Aguardando retirada');
 
--- Itens das coletas (registrados enquanto a coleta está aberta;
--- depois de concluída, o trigger bloqueia alterações)
 INSERT INTO itens_coleta (coleta_id, material_id, quantidade_kg) VALUES
     (1, 1, 35.50), (1, 3, 22.00), (1, 5, 8.40),
     (2, 2, 60.00), (2, 4, 18.75),
@@ -52,11 +49,8 @@ INSERT INTO itens_coleta (coleta_id, material_id, quantidade_kg) VALUES
 
 COMMIT;
 
--- Finaliza coletas pelo procedimento (gera auditoria e timestamp)
+-- Concluindo algumas coletas pela procedure (o trigger grava a auditoria)
 CALL sp_finalizar_destinacao(1, 1);
 CALL sp_finalizar_destinacao(3, 2);
 CALL sp_finalizar_destinacao(4, 1);
 CALL sp_finalizar_destinacao(6, 3);
-
--- Resultado esperado em coletas 1 a 5 (igual à apresentação):
---   1 Concluída | 2 Pendente | 3 Concluída | 4 Concluída | 5 Em andamento
